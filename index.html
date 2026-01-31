@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futures Balance Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+        }
+
+        .glass-card {
+            background: #1a1a1a;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        }
+
+        .currency-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .currency-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .result-glow {
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-md p-8 glass-card text-white">
+        <header class="mb-10 text-center">
+            <h1 class="text-2xl font-light tracking-widest uppercase">Futures</h1>
+            <p class="text-gray-400 text-sm mt-2">Balance Analyzer</p>
+        </header>
+
+        <div class="space-y-6">
+            <div>
+                <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Margin Size (USDT)</label>
+                <input type="text" id="marginSize" placeholder="0" class="currency-input w-full p-4 rounded-xl text-lg">
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Margin Ratio (%)</label>
+                <input type="text" id="marginRatio" placeholder="0.00" class="currency-input w-full p-4 rounded-xl text-lg">
+            </div>
+
+            <div class="pt-6 border-t border-white/10 mt-8">
+                <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2 text-center">Estimated Total Balance</label>
+                <div class="text-4xl font-semibold tracking-tight result-glow text-center break-all">
+                    <span id="totalBalanceDisplay">0.00</span> 
+                    <div class="text-sm font-light text-gray-500 mt-1 uppercase tracking-tighter">USDT</div>
+                </div>
+            </div>
+
+            <div class="bg-white/5 p-4 rounded-xl mt-4">
+                <p class="text-[10px] text-gray-500 leading-relaxed text-center">
+                    Calculation: <span class="text-gray-300">Margin Size / (Margin Ratio / 100)</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const marginInput = document.getElementById('marginSize');
+        const ratioInput = document.getElementById('marginRatio');
+        const display = document.getElementById('totalBalanceDisplay');
+
+        // Formats raw number to localized string with commas/periods
+        function formatNumber(val) {
+            if (!val) return "";
+            // Remove everything except numbers and dots
+            let clean = val.replace(/[^\d.]/g, "");
+            const parts = clean.split(".");
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            return parts.length > 2 ? parts[0] + "." + parts.slice(1).join("") : parts.join(".");
+        }
+
+        // Extracts pure float from formatted string
+        function getRawValue(val) {
+            return parseFloat(val.replace(/,/g, ""));
+        }
+
+        function handleInput(e) {
+            const start = e.target.selectionStart;
+            const originalLength = e.target.value.length;
+            
+            e.target.value = formatNumber(e.target.value);
+            
+            // Maintain cursor position after formatting
+            const newLength = e.target.value.length;
+            e.target.setSelectionRange(start + (newLength - originalLength), start + (newLength - originalLength));
+            
+            calculate();
+        }
+
+        function calculate() {
+            const margin = getRawValue(marginInput.value);
+            const ratio = getRawValue(ratioInput.value);
+
+            if (!isNaN(margin) && !isNaN(ratio) && ratio > 0) {
+                const total = margin / (ratio / 100);
+                // Formatting result to 2 decimal places with thousands separators
+                display.innerText = total.toLocaleString('en-US', { 
+                    minimumFractionDigits: 2, 
+                    maximumFractionDigits: 2 
+                });
+            } else {
+                display.innerText = "0.00";
+            }
+        }
+
+        marginInput.addEventListener('input', handleInput);
+        ratioInput.addEventListener('input', handleInput);
+    </script>
+</body>
+</html>
+
